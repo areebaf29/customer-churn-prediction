@@ -33,11 +33,13 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (accuracy_score, auc, confusion_matrix, f1_score,
-                             precision_score, recall_score, roc_curve)
+from sklearn.metrics import (confusion_matrix, f1_score, precision_score,
+                             recall_score)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+from metrics import scores
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
@@ -45,17 +47,6 @@ OUT_DIR = BASE_DIR / "outputs"
 os.makedirs(OUT_DIR, exist_ok=True)
 
 RANDOM_STATE = 42
-
-
-def scores(y_true, proba, threshold=0.50):
-    pred = (proba >= threshold).astype(int)
-    fpr, tpr, _ = roc_curve(y_true, proba)
-    return {"accuracy": accuracy_score(y_true, pred),
-            "precision": precision_score(y_true, pred),
-            "recall": recall_score(y_true, pred),
-            "f1": f1_score(y_true, pred),
-            "roc_auc": auc(fpr, tpr),
-            "roc": (fpr, tpr)}
 
 
 # ---------------------------------------------------------------- load data

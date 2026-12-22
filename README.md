@@ -112,6 +112,16 @@ data/       (add the CSV here)
 outputs/    (created by train_model.py)
 ```
 
+## Tests
+
+The scoring helper lives in `metrics.py` so it can be tested without the dataset:
+
+```bash
+python -m pytest tests/ -q      # 7 tests for the metrics helper
+```
+
+A GitHub Actions workflow runs the same command on every push and pull request.
+
 ## Troubleshooting
 
 - `No module named streamlit`: install requirements using the same

@@ -117,7 +117,7 @@ outputs/    (created by train_model.py)
 The scoring helper lives in `metrics.py` so it can be tested without the dataset:
 
 ```bash
-python -m pytest tests/ -q      # 7 tests for the metrics helper
+python -m pytest tests/ -q      # 9 tests for the metrics helper
 ```
 
 A GitHub Actions workflow runs the same command on every push and pull request.

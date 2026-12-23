@@ -60,3 +60,19 @@ def test_scores_returns_the_curve_it_computed_the_auc_from():
 def test_scores_accepts_a_list_as_well_as_an_array():
     r = scores([1, 0, 1, 0], [0.8, 0.2, 0.6, 0.4])
     assert r["accuracy"] == pytest.approx(1.0)
+
+
+def test_a_threshold_above_every_probability_predicts_nobody():
+    # No positive predictions: recall is 0 and sklearn scores precision as 0.
+    r = scores(Y_TRUE, PROBA, threshold=1.01)
+    assert r["recall"] == pytest.approx(0.0)
+    assert r["precision"] == pytest.approx(0.0)
+    assert r["accuracy"] == pytest.approx(0.4)
+    # roc_auc still describes the ranking, not the threshold.
+    assert r["roc_auc"] == pytest.approx(1.0)
+
+
+def test_a_threshold_of_one_keeps_a_perfectly_confident_prediction():
+    r = scores(np.array([1, 0]), np.array([1.0, 0.9]), threshold=1.0)
+    assert r["recall"] == pytest.approx(1.0)
+    assert r["precision"] == pytest.approx(1.0)

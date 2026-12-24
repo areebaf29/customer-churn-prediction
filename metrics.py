@@ -14,10 +14,21 @@ def scores(y_true, proba, threshold=0.50):
 
     Returns a dict with accuracy, precision, recall, f1, roc_auc and the raw
     (fpr, tpr) curve. roc_auc is threshold-independent: it does not move when
-    `threshold` does. Accepts lists as well as arrays.
+    `threshold` does. Accepts lists as well as arrays. `roc_auc` is None when
+    y_true holds a single class, because the metric is undefined there.
     """
     proba = np.asarray(proba)
+    y_true = np.asarray(y_true)
     pred = (proba >= threshold).astype(int)
+    # ROC-AUC needs both classes. With one class present sklearn returns nan, which
+    # then silently propagates into model selection, so report "not computable".
+    if len(np.unique(y_true)) < 2:
+        return {"accuracy": accuracy_score(y_true, pred),
+                "precision": precision_score(y_true, pred, zero_division=0),
+                "recall": recall_score(y_true, pred, zero_division=0),
+                "f1": f1_score(y_true, pred, zero_division=0),
+                "roc_auc": None,
+                "roc": (np.array([]), np.array([]))}
     fpr, tpr, _ = roc_curve(y_true, proba)
     return {"accuracy": accuracy_score(y_true, pred),
             "precision": precision_score(y_true, pred),

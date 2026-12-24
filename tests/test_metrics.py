@@ -76,3 +76,18 @@ def test_a_threshold_of_one_keeps_a_perfectly_confident_prediction():
     r = scores(np.array([1, 0]), np.array([1.0, 0.9]), threshold=1.0)
     assert r["recall"] == pytest.approx(1.0)
     assert r["precision"] == pytest.approx(1.0)
+
+
+def test_a_single_class_target_reports_no_roc_auc_instead_of_nan():
+    # sklearn returns nan here, which used to flow straight into model selection.
+    r = scores(np.array([1, 1, 1]), np.array([0.9, 0.5, 0.2]))
+    assert r["roc_auc"] is None
+    assert len(r["roc"][0]) == 0 and len(r["roc"][1]) == 0
+    assert r["accuracy"] == pytest.approx(2 / 3)
+    assert not np.isnan(r["accuracy"])
+
+
+def test_a_single_class_target_of_zeros_is_also_handled():
+    r = scores(np.array([0, 0]), np.array([0.4, 0.1]))
+    assert r["roc_auc"] is None
+    assert r["precision"] == pytest.approx(0.0)

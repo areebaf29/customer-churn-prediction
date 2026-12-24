@@ -177,6 +177,10 @@ models = {
     "Gradient Boosting": GradientBoostingClassifier(random_state=RANDOM_STATE),
 }
 
+def _auc_str(value):
+    return "n/a" if value is None else f"{value:.4f}"
+
+
 # --------------------------------- train on train, select on VALIDATION
 print("\n[5] Model selection on the validation set (models fit on train only)")
 print("-" * 64)
@@ -193,17 +197,20 @@ for name, clf in models.items():
     val_results[name] = r
     roc_val[name] = (r["roc"][0], r["roc"][1], r["roc_auc"])
     print(f"{name:<21} acc {r['accuracy']:.4f} | prec {r['precision']:.4f} "
-          f"| rec {r['recall']:.4f} | f1 {r['f1']:.4f} | ROC-AUC {r['roc_auc']:.4f}")
+          f"| rec {r['recall']:.4f} | f1 {r['f1']:.4f} | ROC-AUC {_auc_str(r['roc_auc'])}")
 
-best_name = max(val_results, key=lambda n: val_results[n]["roc_auc"])
+# A validation split with only one class present yields no ROC-AUC; those models
+# cannot be ranked on it, so they sort last instead of poisoning max().
+best_name = max(val_results, key=lambda n: (val_results[n]["roc_auc"] is not None, val_results[n]["roc_auc"] or 0.0))
 best_val_auc = val_results[best_name]["roc_auc"]
 print("-" * 64)
-print(f"Selected model (best validation ROC-AUC): {best_name} ({best_val_auc:.4f})")
+print(f"Selected model (best validation ROC-AUC): {best_name} ({_auc_str(best_val_auc)})")
 
 # ROC curves on validation (the selection evidence)
 fig, ax = plt.subplots(figsize=(6.5, 5.5))
 for name, (fpr, tpr, roc_auc) in roc_val.items():
-    ax.plot(fpr, tpr, lw=2, label=f"{name} (AUC = {roc_auc:.3f})")
+    label_auc = "n/a" if roc_auc is None else f"{roc_auc:.3f}"
+    ax.plot(fpr, tpr, lw=2, label=f"{name} (AUC = {label_auc})")
 ax.plot([0, 1], [0, 1], "k--", lw=1, label="Random guess")
 ax.set_xlabel("False positive rate")
 ax.set_ylabel("True positive rate (recall)")

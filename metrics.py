@@ -38,3 +38,23 @@ def scores(y_true, proba, threshold=0.50):
             "f1": f1_score(y_true, pred, zero_division=0),
             "roc_auc": auc(fpr, tpr),
             "roc": (fpr, tpr)}
+
+
+def threshold_table(y_true, proba, thresholds):
+    """Precision, recall and F1 at each threshold, as a list of dicts.
+
+    The training script swept the thresholds inline with a bare recall_score,
+    which warned whenever a threshold predicted nobody. One place, one rule.
+    """
+    proba = np.asarray(proba)
+    y_true = np.asarray(y_true)
+    table = []
+    for t in thresholds:
+        pred = (proba >= t).astype(int)
+        table.append({
+            "threshold": round(float(t), 2),
+            "precision": precision_score(y_true, pred, zero_division=0),
+            "recall": recall_score(y_true, pred, zero_division=0),
+            "f1": f1_score(y_true, pred, zero_division=0),
+        })
+    return table

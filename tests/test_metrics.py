@@ -91,3 +91,37 @@ def test_a_single_class_target_of_zeros_is_also_handled():
     r = scores(np.array([0, 0]), np.array([0.4, 0.1]))
     assert r["roc_auc"] is None
     assert r["precision"] == pytest.approx(0.0)
+
+
+def test_a_threshold_above_every_probability_does_not_warn():
+    # precision is undefined when nothing is predicted; it used to warn on every
+    # call and report 0.0 with a UserWarning printed into the training log.
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        r = scores(Y_TRUE, PROBA, threshold=0.99)
+    assert r["precision"] == 0.0
+    assert r["recall"] == 0.0
+
+
+def test_threshold_table_reports_each_threshold_once():
+    from metrics import threshold_table
+
+    table = threshold_table(Y_TRUE, PROBA, [0.20, 0.50, 0.80])
+    assert [row["threshold"] for row in table] == [0.20, 0.50, 0.80]
+    # At 0.20 every churner is caught and one stayer is flagged.
+    assert table[0]["recall"] == pytest.approx(1.0)
+    assert table[0]["precision"] == pytest.approx(3 / 4)
+    assert table[1]["f1"] == pytest.approx(0.8)
+
+
+def test_threshold_table_is_quiet_above_every_probability():
+    import warnings
+
+    from metrics import threshold_table
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        table = threshold_table(Y_TRUE, PROBA, [0.99])
+    assert table[0]["precision"] == 0.0 and table[0]["f1"] == 0.0

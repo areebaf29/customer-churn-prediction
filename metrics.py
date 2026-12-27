@@ -30,9 +30,11 @@ def scores(y_true, proba, threshold=0.50):
                 "roc_auc": None,
                 "roc": (np.array([]), np.array([]))}
     fpr, tpr, _ = roc_curve(y_true, proba)
+    # zero_division=0 here too: a threshold above every probability predicts
+    # nobody, and sklearn otherwise warns and returns 0.0 for precision.
     return {"accuracy": accuracy_score(y_true, pred),
-            "precision": precision_score(y_true, pred),
-            "recall": recall_score(y_true, pred),
-            "f1": f1_score(y_true, pred),
+            "precision": precision_score(y_true, pred, zero_division=0),
+            "recall": recall_score(y_true, pred, zero_division=0),
+            "f1": f1_score(y_true, pred, zero_division=0),
             "roc_auc": auc(fpr, tpr),
             "roc": (fpr, tpr)}

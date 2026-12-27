@@ -39,7 +39,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from metrics import scores
+from metrics import scores, threshold_table
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_PATH = BASE_DIR / "data" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
@@ -224,12 +224,8 @@ plt.close(fig)
 print("\n[6] Decision-threshold tuning on the validation set")
 val_proba = fitted[best_name].predict_proba(X_val)[:, 1]
 thresholds = np.arange(0.20, 0.71, 0.05)
-rows = []
-for t in thresholds:
-    pred_t = (val_proba >= t).astype(int)
-    rows.append((t, precision_score(y_val, pred_t, zero_division=0),
-                 recall_score(y_val, pred_t),
-                 f1_score(y_val, pred_t, zero_division=0)))
+table = threshold_table(y_val, val_proba, thresholds)
+rows = [(r["threshold"], r["precision"], r["recall"], r["f1"]) for r in table]
 print("  threshold | precision | recall | f1")
 for t, p, r, f1t in rows:
     print(f"     {t:.2f}   |   {p:.3f}   | {r:.3f}  | {f1t:.3f}")
@@ -326,8 +322,10 @@ metrics = {
         for t, p, r, f1t in rows],
     "test_results": {
         "at_0.50": {m: round(v, 4) for m, v in test_default.items() if m != "roc"},
-        f"at_{chosen_t:.2f}": {m: round(v, 4) for m, v in test_chosen.items()
-                               if m != "roc"},
+        # Named for what it is, not for its value: when the chosen threshold is
+        # 0.50 both keys were "at_0.50" and the default row was silently lost.
+        "at_chosen_threshold": {m: round(v, 4) for m, v in test_chosen.items()
+                                if m != "roc"},
     },
     "top_features": {k: round(float(v), 4) for k, v in imp.head(10).items()},
 }

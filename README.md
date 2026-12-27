@@ -114,11 +114,17 @@ outputs/    (created by train_model.py)
 
 ## Tests
 
-The scoring helper lives in `metrics.py` so it can be tested without the dataset:
+The scoring helper lives in `metrics.py`, and the customer row and its consistency
+rules live in `customer.py`, so both can be tested without the dataset or Streamlit:
 
 ```bash
-python -m pytest tests/ -q      # 11 tests for the metrics helper
+python -m pytest tests/ -q      # 21 tests for the metrics helper and the customer rules
 ```
+
+`customer.py` is what stops the app scoring a customer who cannot exist, such as
+no phone service with multiple lines, or no internet service with online security.
+An impossible combination gets a sentence explaining what is wrong instead of a
+probability that looks real.
 
 A GitHub Actions workflow runs the same command on every push and pull request.
 

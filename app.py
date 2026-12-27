@@ -13,6 +13,8 @@ import joblib
 import pandas as pd
 import streamlit as st
 
+import customer as customer_mod
+
 MODEL_PATH = Path(__file__).resolve().parent / "outputs" / "churn_model.joblib"
 
 st.set_page_config(page_title="Customer Churn Predictor", page_icon="📉",
@@ -65,27 +67,39 @@ with col2:
 threshold = st.slider("Decision threshold (flag as churn risk if probability "
                       "is at least)", 0.20, 0.80, 0.50, step=0.05)
 
-customer = pd.DataFrame([{
-    "gender": gender,
-    "SeniorCitizen": 1 if senior == "Yes" else 0,
-    "Partner": partner,
-    "Dependents": dependents,
-    "tenure": tenure,
-    "PhoneService": phone,
-    "MultipleLines": multiple,
-    "InternetService": internet,
-    "OnlineSecurity": security,
-    "OnlineBackup": backup,
-    "DeviceProtection": device,
-    "TechSupport": tech,
-    "StreamingTV": tv,
-    "StreamingMovies": movies,
-    "Contract": contract,
-    "PaperlessBilling": paperless,
-    "PaymentMethod": payment,
-    "MonthlyCharges": monthly,
-    "TotalCharges": total,
-}])
+row = customer_mod.build_customer(
+    gender=gender,
+    SeniorCitizen=1 if senior == "Yes" else 0,
+    Partner=partner,
+    Dependents=dependents,
+    tenure=tenure,
+    PhoneService=phone,
+    MultipleLines=multiple,
+    InternetService=internet,
+    OnlineSecurity=security,
+    OnlineBackup=backup,
+    DeviceProtection=device,
+    TechSupport=tech,
+    StreamingTV=tv,
+    StreamingMovies=movies,
+    Contract=contract,
+    PaperlessBilling=paperless,
+    PaymentMethod=payment,
+    MonthlyCharges=monthly,
+    TotalCharges=total,
+)
+
+# The model scores whatever row it is given, including a customer who cannot
+# exist: no phone service with four phone lines still returns a probability.
+issues = customer_mod.problems(row)
+if issues:
+    st.warning(
+        "This combination cannot exist, so there is no prediction to show:\n\n"
+        + "\n".join(f"- {issue}" for issue in issues)
+    )
+    st.stop()
+
+customer = pd.DataFrame([row])
 
 prob = float(model.predict_proba(customer)[0, 1])
 st.subheader(f"Churn probability: {prob:.1%}")

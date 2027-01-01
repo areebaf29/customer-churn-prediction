@@ -33,8 +33,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (confusion_matrix, f1_score, precision_score,
-                             recall_score)
+from sklearn.metrics import (confusion_matrix)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -68,10 +67,10 @@ df = df.dropna(subset=["TotalCharges"]).reset_index(drop=True)
 df = df.drop(columns=["customerID"])  # identifier, not a predictor
 df["Churn"] = (df["Churn"] == "Yes").astype(int)
 
-print(f"\n[2] Cleaning:")
+print("\n[2] Cleaning:")
 print(f"  - TotalCharges converted to numeric ({blank_tc} blank values -> rows dropped)")
-print(f"  - customerID dropped (identifier, not a predictor)")
-print(f"  - Churn encoded Yes=1 / No=0")
+print("  - customerID dropped (identifier, not a predictor)")
+print("  - Churn encoded Yes=1 / No=0")
 print(f"  - Clean dataset: {df.shape[0]} rows x {df.shape[1]} columns")
 churn_rate = df["Churn"].mean()
 print(f"  - Churn rate: {churn_rate:.1%}  ({df['Churn'].sum()} churned / {len(df)} customers)")

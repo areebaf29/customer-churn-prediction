@@ -18,10 +18,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       # The dataset is not in the repo (see DATA_NOTICE.md), so only the
       # import-light helpers are tested here.
-      - run: pip install numpy scikit-learn pytest mypy ruff
+      - run: pip install numpy scikit-learn pytest mypy ruff pytest-cov
       - name: Type check
         run: python -m mypy --config-file mypy.ini .
       - name: Lint
         run: python -m ruff check --select F .
-      - name: Run the tests
-        run: python -m pytest tests/ -q
+      - name: Run the tests with coverage
+        run: python -m pytest tests/ -q --cov=customer --cov=metrics --cov-fail-under=95
